@@ -1,6 +1,6 @@
 # TFT Copilot
 
-[中文使用指南](https://tianyixia55.github.io/tft-copilot/) · [下载 ChatGPT 工具包](https://tianyixia55.github.io/tft-copilot/tft-copilot.zip) · [启动指令](START.txt) · [Agent instructions](AGENTS.md)
+[中文使用指南](https://tianyixia55.github.io/tft-copilot/) · [下载 ChatGPT 工具包](https://tianyixia55.github.io/tft-copilot/tft-copilot.zip) · [启动指令](START.txt) · [Original project specification](PROJECT_SPEC.md) · [Agent instructions](AGENTS.md)
 
 A Chinese and English TFT reference and replay coach for international standard Set 19, patch 19.2. The first composition is Juggernaut Ashe. This historical reference covers selected units and three traits. Verify other versions separately.
 
@@ -10,9 +10,18 @@ Download the kit and attach it with [this prompt](START.txt) to a text chat with
 
 For an optional GPT with Actions, import [the OpenAPI schema](https://tianyixia55.github.io/tft-copilot/openapi.json) with no authentication. The five read-only GET operations return versioned tables. They accept no personal inputs. Python calculations and state updates run in your own environment. No user state is hosted here. Never send private data to a public repository. Use static information during play and personalized coaching during replay.
 
+## Requirements and current scope
+
+Read the [original specification](PROJECT_SPEC.md) for the product goals, 17 historical scenarios, evaluation plan and definition of done. It preserves the original wording. Apply these updates when assessing the implementation.
+
+- **Visibility**. The owner chose a public personal repository after writing sections 3 and 15. Keep credentials, personal chat histories and live game states private.
+- **Coaching**. Follow [AGENTS.md](AGENTS.md) for live reference and post-game coaching. The original real-time examples describe the initial product goal.
+- **Evidence**. Verify the sample expectations against the relevant patch. The historical session did not specify an exact patch. The [runnable replay](evals/session.json) uses rewritten prompts and a 19.2 reference. A passing route check alone cannot establish answer quality. See the [rubric](evals/RUBRIC.md).
+- **Integration**. The ChatGPT project uses a snapshot of the engine and data. Git pushes do not update those files automatically. Voice interaction and end-to-end latency still need measurement.
+
 ## Continue development
 
-Use Python 3.10+ and Git. No additional dependencies. The source of truth is main. A fresh coding agent should read AGENTS.md, then run the checks.
+Use Python 3.10+ and Git. No additional dependencies. The source of truth is main. Read [AGENTS.md](AGENTS.md) and [PROJECT_SPEC.md](PROJECT_SPEC.md), then run the checks.
 
 ```sh
 git clone https://github.com/tianyixia55/tft-copilot.git
