@@ -14,6 +14,8 @@ Verify setup with a 19.2 replay. One Bow, one Gloves and two Tears yield Last Wh
 
 For an optional GPT with Actions, import [the OpenAPI schema](https://tianyixia55.github.io/tft-copilot/openapi.json) with no authentication. The five read-only GET operations return versioned tables. They accept no personal inputs. Python calculations and state updates run in your own environment. No user state is hosted here. Never send private data to a public repository. Use static information during play and personalized coaching during replay.
 
+For a Dot proxy maintained from this checkout, see [first useful answer telemetry and the fast path](LATENCY.md). This is an optional private local adapter; the public kit does not collect telemetry.
+
 ## Requirements and current scope
 
 Read the [original specification](PROJECT_SPEC.md) for the product goals, 17 historical scenarios, evaluation plan and definition of done. It preserves the original wording. Apply these updates when assessing the implementation.

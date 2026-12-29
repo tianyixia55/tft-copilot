@@ -46,6 +46,8 @@ Use this repository independently of any previous conversation. If the user supp
 4. For an initial assessment, summarize the working features, the measured baseline and the three highest-impact gaps against section 15. Give an acceptance test for each. For implementation work, add a failing example before fixing the selected gap. Preserve the historical replay.
 5. After changing code, knowledge or instructions, run `python3 publish.py`, then `python3 check.py`. Review the generated diff, including the ZIP contents. Update this guide when scope, verification or outstanding work changes. The public repository must remain usable without credentials. Do not publish personal chats, private project links or secrets.
 
+For a maintained Dot checkout, see the repo-only `LATENCY.md` proxy timing contract (not part of the portable kit): log every routed inquiry, send first, preserve scoped fast lookups, separate server receipt from device/voice latency. The standalone kit itself does not collect telemetry.
+
 ### Where to continue
 
 - **Answer quality.** [evaluate.py](evaluate.py) checks routes and action labels with structured deltas. It does not grade full conversational answers or parse those deltas from speech. Independently evaluate the 17 questions using the rubric, including wrong recipes, incorrect unlocks and invented state as hard failures. Keep the held-out cases out of tuning.
