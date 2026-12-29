@@ -1,0 +1,123 @@
+{
+  "scope": {
+    "set": 19,
+    "patch": "19.2",
+    "mode": "standard",
+    "region": "international"
+  },
+  "verified": "2026-12-29T06:12:25Z",
+  "sources": {
+    "launch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+    "patch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+    "overview": "https://teamfighttactics.leagueoflegends.com/en-us/news/media/tft-set-19-prismatic-tour-overview/",
+    "unlocks": "https://mobalytics.gg/tft/guides/set-19-unlockable-champions",
+    "traits": "https://www.pivottft.com/guides/set-19-traits/",
+    "recipes": "https://noxutft.com/tft-cheat-sheet",
+    "economy": "https://tftflow.com/tables/set19/shop-odds-pool-size-xp-table",
+    "rewards": "https://lolchess.gg/rewards/set19/hyperpop?hl=en",
+    "hype": "https://tftacademy.com/tools/tables/hyperpop-rewards",
+    "guide": "https://tftflow.com/composition/set19/juggernaut-ashe-2?variation=2",
+    "boards": "https://tft.build/comps/juggernaut-ashe/",
+    "levels": "https://mobalytics.gg/tft/guides/leveling-guide",
+    "gold": "https://mobalytics.gg/tft/guides/how-to-manage-your-economy-in-teamfight-tactics-three-strategies",
+    "upgrades": "https://mobalytics.gg/tft/guides/tft-beginners-guide"
+  },
+  "xp": {
+    "1": 2,
+    "2": 2,
+    "3": 6,
+    "4": 10,
+    "5": 20,
+    "6": 36,
+    "7": 60,
+    "8": 68,
+    "9": 68
+  },
+  "pool": {
+    "1": 30,
+    "2": 25,
+    "3": 18,
+    "4": 10,
+    "5": 9,
+    "7": 9
+  },
+  "odds": {
+    "1": [
+      100,
+      0,
+      0,
+      0,
+      0
+    ],
+    "2": [
+      100,
+      0,
+      0,
+      0,
+      0
+    ],
+    "3": [
+      75,
+      25,
+      0,
+      0,
+      0
+    ],
+    "4": [
+      55,
+      30,
+      15,
+      0,
+      0
+    ],
+    "5": [
+      45,
+      33,
+      20,
+      2,
+      0
+    ],
+    "6": [
+      30,
+      40,
+      25,
+      5,
+      0
+    ],
+    "7": [
+      16,
+      30,
+      43,
+      10,
+      1
+    ],
+    "8": [
+      15,
+      20,
+      32,
+      30,
+      3
+    ],
+    "9": [
+      10,
+      17,
+      25,
+      33,
+      15
+    ],
+    "10": [
+      5,
+      10,
+      20,
+      40,
+      25
+    ],
+    "11": [
+      1,
+      2,
+      12,
+      50,
+      35
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "scope": {
+    "set": 19,
+    "patch": "19.2",
+    "mode": "standard",
+    "region": "international"
+  },
+  "verified": "2026-12-29T06:12:25Z",
+  "sources": {
+    "launch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+    "patch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+    "overview": "https://teamfighttactics.leagueoflegends.com/en-us/news/media/tft-set-19-prismatic-tour-overview/",
+    "unlocks": "https://mobalytics.gg/tft/guides/set-19-unlockable-champions",
+    "traits": "https://www.pivottft.com/guides/set-19-traits/",
+    "recipes": "https://noxutft.com/tft-cheat-sheet",
+    "economy": "https://tftflow.com/tables/set19/shop-odds-pool-size-xp-table",
+    "rewards": "https://lolchess.gg/rewards/set19/hyperpop?hl=en",
+    "hype": "https://tftacademy.com/tools/tables/hyperpop-rewards",
+    "guide": "https://tftflow.com/composition/set19/juggernaut-ashe-2?variation=2",
+    "boards": "https://tft.build/comps/juggernaut-ashe/",
+    "levels": "https://mobalytics.gg/tft/guides/leveling-guide",
+    "gold": "https://mobalytics.gg/tft/guides/how-to-manage-your-economy-in-teamfight-tactics-three-strategies",
+    "upgrades": "https://mobalytics.gg/tft/guides/tft-beginners-guide"
+  },
+  "members": {
+    "Beach Pop": [
+      "Taric",
+      "Zoe",
+      "Ashe",
+      "Renekton",
+      "Syndra",
+      "Graves",
+      "Zac",
+      "Taliyah"
+    ],
+    "Juggernaut": [
+      "Taric",
+      "Olaf",
+      "Annie",
+      "Gragas",
+      "Braum",
+      "Ekko",
+      "Yorick",
+      "Zac",
+      "Vi"
+    ],
+    "Hyperpop": [
+      "Ziggs",
+      "Kobuko",
+      "Lulu",
+      "Tristana",
+      "Teemo"
+    ]
+  },
+  "traits": {
+    "Beach Pop": [
+      3,
+      5,
+      7
+    ],
+    "Hyperpop": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Juggernaut": [
+      2,
+      4,
+      6
+    ]
+  },
+  "rewards": {
+    "5": "1 gold",
+    "15": "tiny duplicator",
+    "50": "2 gold",
+    "100": "3 gold",
+    "200": "tiny duplicator + 1 gold",
+    "350": "three 1-costs or two 2-costs",
+    "450": "2 gold + two removers",
+    "600": "lesser duplicator",
+    "750": "component",
+    "900": "9 gold",
+    "1050": "4-cost",
+    "1300": "3 gold + component anvil",
+    "1600": "4-cost + 5-cost",
+    "2050": "two components",
+    "2400": "random class emblem",
+    "2650": "two 5-costs",
+    "2900": "artifact anvil",
+    "3300": "50 gold",
+    "3750": "radiant upgrade + 80 gold + two crowns"
+  }
+}

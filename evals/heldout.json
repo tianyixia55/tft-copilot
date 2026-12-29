@@ -1,0 +1,5 @@
+[
+  {"state":{"comp":"主宰艾希","level":7,"stage":"4-2","gold":62,"hp":17,"strength":"weak","stars":{"Ashe":3,"Lulu":3,"Annie":3}},"question":"升人口还是D牌？","action":"stabilize"},
+  {"state":{"comp":"主宰艾希","level":6,"gold":57,"hp":74,"copies":{"Lulu":4},"contested":["Lulu"],"stars":{"Ashe":3,"Annie":3}},"question":"还要D牌吗？","action":"pivot"},
+  {"state":{"comp":"主宰艾希","level":8,"gold":71,"hp":68,"stars":{"Zac":1,"Yorick":2}},"question":"能上九了吗？","action":"stabilize"}
+]

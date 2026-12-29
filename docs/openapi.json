@@ -1,0 +1,197 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TFT Copilot reference",
+    "version": "19.2.0"
+  },
+  "servers": [
+    {
+      "url": "https://tianyixia55.github.io/tft-copilot"
+    }
+  ],
+  "paths": {
+    "/unlocks.json": {
+      "get": {
+        "operationId": "getUnlocks",
+        "summary": "S19 19.2 standard TFT only. Read unlocks, rules, cost",
+        "x-openai-isConsequential": false,
+        "responses": {
+          "200": {
+            "description": "Versioned public reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "object"
+                    },
+                    "verified": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "object"
+                    },
+                    "unlocks": {
+                      "type": "object"
+                    },
+                    "rules": {
+                      "type": "object"
+                    },
+                    "cost": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items.json": {
+      "get": {
+        "operationId": "getItems",
+        "summary": "S19 19.2 standard TFT only. Read recipes",
+        "x-openai-isConsequential": false,
+        "responses": {
+          "200": {
+            "description": "Versioned public reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "object"
+                    },
+                    "verified": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "object"
+                    },
+                    "recipes": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/traits.json": {
+      "get": {
+        "operationId": "getTraits",
+        "summary": "S19 19.2 standard TFT only. Read members, traits, rewards",
+        "x-openai-isConsequential": false,
+        "responses": {
+          "200": {
+            "description": "Versioned public reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "object"
+                    },
+                    "verified": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "object"
+                    },
+                    "members": {
+                      "type": "object"
+                    },
+                    "traits": {
+                      "type": "object"
+                    },
+                    "rewards": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/economy.json": {
+      "get": {
+        "operationId": "getEconomy",
+        "summary": "S19 19.2 standard TFT only. Read xp, pool, odds",
+        "x-openai-isConsequential": false,
+        "responses": {
+          "200": {
+            "description": "Versioned public reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "object"
+                    },
+                    "verified": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "object"
+                    },
+                    "xp": {
+                      "type": "object"
+                    },
+                    "pool": {
+                      "type": "object"
+                    },
+                    "odds": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/strategy.json": {
+      "get": {
+        "operationId": "getStrategy",
+        "summary": "S19 19.2 standard TFT only. Read strategy",
+        "x-openai-isConsequential": false,
+        "responses": {
+          "200": {
+            "description": "Versioned public reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "object"
+                    },
+                    "verified": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "object"
+                    },
+                    "strategy": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,545 @@
+[
+  {
+    "id": 1,
+    "question": "艾希和露露卡面上有锁的标志，这和牌池空了有何区别？",
+    "delta": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "tools": [
+      "rules",
+      "Ashe",
+      "Lulu"
+    ],
+    "reference": "锁不等于卡池空。艾希要同一名海滩英雄带两件装备，露露要激活高能流行后累计施法十次。"
+  },
+  {
+    "id": 2,
+    "question": "主宰阵容最终不上库博，为什么开局要找他？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "tools": [
+      "rules",
+      "Kobuko",
+      "Lulu"
+    ],
+    "reference": "库博是一费过渡卡。二星吉格斯带一件装备解锁他，两人开高能流行刷十次施法，露露来了可换掉库博。"
+  },
+  {
+    "id": 3,
+    "question": "这个赛季有多少英雄要完成任务？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "tools": [
+      "rules"
+    ],
+    "reference": "94名里有32名要解锁，并非所有卡。"
+  },
+  {
+    "id": 4,
+    "question": "露露解锁一定得上库博吗？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "tools": [
+      "Lulu"
+    ],
+    "reference": "判定是激活高能流行后累计十次施法。库博是常规开局路线，不能把他的名字写成硬条件。"
+  },
+  {
+    "id": 5,
+    "question": "用佐伊能解锁艾希吗？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "tools": [
+      "Ashe"
+    ],
+    "reference": "佐伊可以，给同一个海滩英雄带两件装备并上场核对任务。"
+  },
+  {
+    "id": 6,
+    "question": "解锁艾希要求开出三人 Beach Pop 吗？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "tools": [
+      "Ashe"
+    ],
+    "reference": "一名带两件装备就行，不用开三海滩。"
+  },
+  {
+    "id": 7,
+    "question": "艾希和露露的任务差别在哪里写的？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      }
+    },
+    "tools": [
+      "Ashe",
+      "Lulu",
+      "sources"
+    ],
+    "reference": "查 TFT Flow 的英雄解锁条目。露露明确要求羁绊激活，艾希只要求一名海滩英雄带两件装备。"
+  },
+  {
+    "id": 8,
+    "question": "这四件散件可以合哪些装备，谁先拿？",
+    "delta": {
+      "parts": [
+        "Bow",
+        "Tear",
+        "Tear",
+        "Gloves"
+      ]
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      },
+      "parts": [
+        "Bow",
+        "Tear",
+        "Tear",
+        "Gloves"
+      ]
+    },
+    "tools": [
+      "items"
+    ],
+    "reference": "弓拳套做轻语给艾希，双泪可合蓝霸符或留给露露等青龙刀。另一路是虚空之杖加正义之手。没解锁先用过渡卡。"
+  },
+  {
+    "id": 9,
+    "question": "没坦装时要优先补坦度还是启动装？",
+    "delta": {
+      "parts": [
+        "Tear",
+        "Vest",
+        "Sword"
+      ],
+      "frontline": "bare"
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      },
+      "parts": [
+        "Tear",
+        "Vest",
+        "Sword"
+      ],
+      "frontline": "bare"
+    },
+    "tools": [
+      "items"
+    ],
+    "reference": "前排扛不住就锁子甲加泪做誓约给安妮，能扛再用剑泪做青龙刀给露露。剑甲是夜之锋刃。"
+  },
+  {
+    "id": 10,
+    "question": "带了散件的二星吉格斯没刷出库博，如何排查？",
+    "delta": {
+      "stars": {
+        "Ziggs": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      }
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      },
+      "parts": [
+        "Tear",
+        "Vest",
+        "Sword"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      }
+    },
+    "tools": [
+      "rules",
+      "Kobuko",
+      "Lulu"
+    ],
+    "reference": "核对二星吉格斯是否带装备上场，确认任务亮了再看下次刷新最右格。库博加吉格斯开高能流行，累计十次施法出露露。"
+  },
+  {
+    "id": 11,
+    "question": "成装里有两把青龙刀，剩下的装备怎么分配？",
+    "delta": {
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ],
+      "parts": [
+        "Vest",
+        "Tear"
+      ]
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": true,
+        "Lulu": true
+      },
+      "parts": [
+        "Vest",
+        "Tear"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      },
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ]
+    },
+    "tools": [
+      "items"
+    ],
+    "reference": "已有双青龙刀，露露下一件看法强。锁子甲加泪可给安妮做誓约，稳就留甲等斗篷做石像鬼。"
+  },
+  {
+    "id": 12,
+    "question": "六级是否要狂D核心，何时升级？",
+    "delta": {
+      "level": 6,
+      "locks": {
+        "Ashe": false,
+        "Lulu": false
+      }
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": false,
+        "Lulu": false
+      },
+      "parts": [
+        "Vest",
+        "Tear"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      },
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ],
+      "level": 6
+    },
+    "tools": [
+      "review"
+    ],
+    "reference": "稳就六级留五十慢D艾希露露安妮，危险时提前花钱保血，三星齐转七。"
+  },
+  {
+    "id": 13,
+    "question": "三个核心都到三星后，副坦用谁过渡？",
+    "delta": {
+      "level": 7,
+      "stage": "5-2",
+      "stars": {
+        "Ashe": 3,
+        "Lulu": 3,
+        "Annie": 3,
+        "Taric": 2
+      },
+      "absent": [
+        "Zac",
+        "Yorick"
+      ]
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": false,
+        "Lulu": false
+      },
+      "parts": [
+        "Vest",
+        "Tear"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2,
+        "Ashe": 3,
+        "Lulu": 3,
+        "Annie": 3,
+        "Taric": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      },
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ],
+      "level": 7,
+      "stage": "5-2",
+      "absent": [
+        "Zac",
+        "Yorick"
+      ]
+    },
+    "tools": [
+      "review",
+      "plan"
+    ],
+    "reference": "停追，塔里克二星可先拿能拆的副坦装。七级凑扎克条件，补扎克和约里克。"
+  },
+  {
+    "id": 14,
+    "question": "没有四费卡时，该存钱上八吗？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": false,
+        "Lulu": false
+      },
+      "parts": [
+        "Vest",
+        "Tear"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2,
+        "Ashe": 3,
+        "Lulu": 3,
+        "Annie": 3,
+        "Taric": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      },
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ],
+      "level": 7,
+      "stage": "5-2",
+      "absent": [
+        "Zac",
+        "Yorick"
+      ]
+    },
+    "tools": [
+      "review"
+    ],
+    "reference": "稳就上八，四费单格概率从10%到30%，血少扛不住先小D。"
+  },
+  {
+    "id": 15,
+    "question": "扎克的锁需要什么条件？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": false,
+        "Lulu": false
+      },
+      "parts": [
+        "Vest",
+        "Tear"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2,
+        "Ashe": 3,
+        "Lulu": 3,
+        "Annie": 3,
+        "Taric": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      },
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ],
+      "level": 7,
+      "stage": "5-2",
+      "absent": [
+        "Zac",
+        "Yorick"
+      ]
+    },
+    "tools": [
+      "Zac"
+    ],
+    "reference": "七级起凑五名不同海滩或主宰。塔里克、安妮、艾希再加辛德拉和佐伊即可，塔里克算一个。"
+  },
+  {
+    "id": 16,
+    "question": "高能流行的 Hype 怎么获得和结算？",
+    "delta": {},
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": false,
+        "Lulu": false
+      },
+      "parts": [
+        "Vest",
+        "Tear"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2,
+        "Ashe": 3,
+        "Lulu": 3,
+        "Annie": 3,
+        "Taric": 2
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      },
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ],
+      "level": 7,
+      "stage": "5-2",
+      "absent": [
+        "Zac",
+        "Yorick"
+      ]
+    },
+    "tools": [
+      "rules",
+      "hype"
+    ],
+    "reference": "高能流行打完玩家对战按星级和参与击杀攒点，到档自动奖励。5点一金币，15点小复制器。"
+  },
+  {
+    "id": 17,
+    "question": "八级约里克二星后，上九怎么补羁绊？",
+    "delta": {
+      "level": 8,
+      "stars": {
+        "Yorick": 2,
+        "Zac": null
+      },
+      "absent": []
+    },
+    "state": {
+      "comp": "主宰艾希",
+      "locks": {
+        "Ashe": false,
+        "Lulu": false
+      },
+      "parts": [
+        "Vest",
+        "Tear"
+      ],
+      "frontline": "bare",
+      "stars": {
+        "Ziggs": 2,
+        "Ashe": 3,
+        "Lulu": 3,
+        "Annie": 3,
+        "Taric": 2,
+        "Yorick": 2,
+        "Zac": null
+      },
+      "holders": {
+        "Ziggs": [
+          "unspecified"
+        ]
+      },
+      "completed": [
+        "Spear of Shojin",
+        "Spear of Shojin"
+      ],
+      "level": 8,
+      "stage": "5-2",
+      "absent": []
+    },
+    "tools": [
+      "review",
+      "plan",
+      "Taliyah"
+    ],
+    "reference": "扎克星级未知，前排不稳先八级补强。稳且有钱再九，标准八人板加解锁的塔莉垭开五海滩，没开可用佐伊。"
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "scope": {
+    "set": 19,
+    "patch": "19.2",
+    "mode": "standard",
+    "region": "international"
+  },
+  "verified": "2026-12-29T06:12:25Z",
+  "sources": {
+    "launch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+    "patch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+    "overview": "https://teamfighttactics.leagueoflegends.com/en-us/news/media/tft-set-19-prismatic-tour-overview/",
+    "unlocks": "https://mobalytics.gg/tft/guides/set-19-unlockable-champions",
+    "traits": "https://www.pivottft.com/guides/set-19-traits/",
+    "recipes": "https://noxutft.com/tft-cheat-sheet",
+    "economy": "https://tftflow.com/tables/set19/shop-odds-pool-size-xp-table",
+    "rewards": "https://lolchess.gg/rewards/set19/hyperpop?hl=en",
+    "hype": "https://tftacademy.com/tools/tables/hyperpop-rewards",
+    "guide": "https://tftflow.com/composition/set19/juggernaut-ashe-2?variation=2",
+    "boards": "https://tft.build/comps/juggernaut-ashe/",
+    "levels": "https://mobalytics.gg/tft/guides/leveling-guide",
+    "gold": "https://mobalytics.gg/tft/guides/how-to-manage-your-economy-in-teamfight-tactics-three-strategies",
+    "upgrades": "https://mobalytics.gg/tft/guides/tft-beginners-guide"
+  },
+  "strategy": {
+    "name": "Juggernaut Ashe",
+    "aliases": [
+      "主宰艾希",
+      "Juggernaut Ashe"
+    ],
+    "conditions": "Guide opinion. Stronger with early Ziggs 2, plentiful core copies and Beach Pop or Juggernaut emblem. Avoid forcing when contested or Lulu unlock is late.",
+    "targets": [
+      "Ashe",
+      "Lulu",
+      "Annie"
+    ],
+    "boards": {
+      "5": [
+        "Taric",
+        "Annie",
+        "Kobuko",
+        "Ziggs",
+        "Zoe"
+      ],
+      "6": [
+        "Taric",
+        "Annie",
+        "Ashe",
+        "Lulu",
+        "Ziggs",
+        "Syndra"
+      ],
+      "7": [
+        "Taric",
+        "Annie",
+        "Ashe",
+        "Lulu",
+        "Ziggs",
+        "Syndra",
+        "Zoe"
+      ],
+      "8": [
+        "Taric",
+        "Annie",
+        "Ashe",
+        "Lulu",
+        "Ziggs",
+        "Syndra",
+        "Zac",
+        "Yorick"
+      ],
+      "9": [
+        "Taric",
+        "Annie",
+        "Ashe",
+        "Lulu",
+        "Ziggs",
+        "Syndra",
+        "Zac",
+        "Yorick",
+        "Taliyah"
+      ]
+    },
+    "items": {
+      "Ashe": [
+        "Last Whisper",
+        "Infinity Edge",
+        "Deathblade"
+      ],
+      "Lulu": [
+        "Spear of Shojin",
+        "Spear of Shojin",
+        "Archangel's Staff"
+      ],
+      "Annie": [
+        "Gargoyle Stoneplate",
+        "Crownguard",
+        "Warmog's Armor"
+      ]
+    },
+    "alternatives": "Giant Slayer or Kraken's Fury for Ashe, Rabadon's for Lulu. Taric can hold spare tank items before Zac if removable. Avoid extra attack speed on Ashe.",
+    "position": "Frontline Annie near the main threat. Protect Ashe and Lulu in back, check instrument adjacency and move away from enemy area damage.",
+    "augments": "Prefer reroll economy when stable and still chasing copies. Consider combat durability when the frontline collapses. No named augment ranking verified.",
+    "pivot": "If contested, stop chasing low-copy targets. Use an upgraded physical carry with Ashe items, consider Graves if available. Keep the strongest upgraded frontline.",
+    "tempo": "Stabilize at six, slow roll excess above 50 when safe. Spend earlier if losing heavily. After upgrades, level toward eight for four-costs. Nine is optional."
+  }
+}

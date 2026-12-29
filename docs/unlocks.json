@@ -1,0 +1,60 @@
+{
+  "scope": {
+    "set": 19,
+    "patch": "19.2",
+    "mode": "standard",
+    "region": "international"
+  },
+  "verified": "2026-12-29T06:12:25Z",
+  "sources": {
+    "launch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+    "patch": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+    "overview": "https://teamfighttactics.leagueoflegends.com/en-us/news/media/tft-set-19-prismatic-tour-overview/",
+    "unlocks": "https://mobalytics.gg/tft/guides/set-19-unlockable-champions",
+    "traits": "https://www.pivottft.com/guides/set-19-traits/",
+    "recipes": "https://noxutft.com/tft-cheat-sheet",
+    "economy": "https://tftflow.com/tables/set19/shop-odds-pool-size-xp-table",
+    "rewards": "https://lolchess.gg/rewards/set19/hyperpop?hl=en",
+    "hype": "https://tftacademy.com/tools/tables/hyperpop-rewards",
+    "guide": "https://tftflow.com/composition/set19/juggernaut-ashe-2?variation=2",
+    "boards": "https://tft.build/comps/juggernaut-ashe/",
+    "levels": "https://mobalytics.gg/tft/guides/leveling-guide",
+    "gold": "https://mobalytics.gg/tft/guides/how-to-manage-your-economy-in-teamfight-tactics-three-strategies",
+    "upgrades": "https://mobalytics.gg/tft/guides/tft-beginners-guide"
+  },
+  "unlocks": {
+    "Ashe": "同一名 Beach Pop 英雄带两件装备，佐伊也行，无需开三人羁绊。",
+    "Kobuko": "二星吉格斯带一件装备，散件也行。",
+    "Lulu": "高能流行激活期间，该羁绊英雄累计施法十次。库博是常见过渡，判定看羁绊和施法。",
+    "Zac": "至少七级，五名不同的 Beach Pop 或主宰英雄，双羁绊只算一次。例如塔里克、安妮、艾希、辛德拉、佐伊。",
+    "Taliyah": "开战时各费用的英雄各有一名站在 Beach Pop 格子上。"
+  },
+  "rules": {
+    "locks": "本赛季94名英雄中有32名需解锁。锁和卡池被拿空不同，解锁后下一次刷新看最右格。",
+    "path": "二星吉格斯带装备，解锁库博。两人上场开高能流行，累计施法十次解锁露露。库博是过渡卡。",
+    "check": "核对星级、装备和是否已上场，再看任务标记与下次刷新。没有证据时别断言卡在某一步。",
+    "hype": "激活后玩家对战结束按星级产生3/6/12/40点，每次参与击杀再加1点，羁绊档位影响倍率。到档自动领奖，无需手动花点。"
+  },
+  "cost": {
+    "Ziggs": 1,
+    "Kobuko": 1,
+    "Taric": 1,
+    "Zoe": 1,
+    "Ashe": 2,
+    "Annie": 2,
+    "Lulu": 2,
+    "Syndra": 3,
+    "Zac": 4,
+    "Yorick": 4,
+    "Graves": 4,
+    "Taliyah": 5,
+    "Renekton": 2,
+    "Olaf": 1,
+    "Gragas": 2,
+    "Braum": 3,
+    "Ekko": 3,
+    "Vi": 5,
+    "Tristana": 2,
+    "Teemo": 5
+  }
+}
