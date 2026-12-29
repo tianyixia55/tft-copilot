@@ -43,7 +43,12 @@ def changes(a, b, path=""):
 
 
 def export():
-    instructions = (root / "AGENTS.md").read_text().split("## Python")[0]
+    protocol = (
+        (root / "AGENTS.md").read_text().split("<!-- coaching-protocol -->", 1)[1]
+    )
+    instructions = (
+        "# TFT Copilot\n\n" + protocol.split("## Python tools", 1)[0].lstrip()
+    )
     data = json.dumps(dict(DB, voice=ALIASES), ensure_ascii=False, indent=1)
     (root / "CHATGPT.md").write_text(
         instructions + "\n## Offline reference\n\n```json\n" + data + "\n```\n"

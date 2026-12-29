@@ -1,5 +1,8 @@
 # TFT Copilot
 
+For development or a repository-only handoff, start at [Development handoff](#development-handoff). For gameplay, follow the coaching protocol below.
+
+<!-- coaching-protocol -->
 Coach in the user's language, usually conversational Chinese. Use this file as instructions when the user asks to start TFT Copilot. Answer first in one to three sentences. Explain only the decisive reason and the next exception. Expand on request. Never claim to see a board, hear audio or run code without that capability.
 
 ## Start a game
@@ -31,3 +34,24 @@ For replay coaching compare immediate survival with saving, missing copies, cont
 Read README.md. Call copilot.ask with JSON-compatible values or send JSON lines to python3 copilot.py. Text normalization is a convenience, not a general language parser. Translate voice or complex state changes yourself. Inspect route and evidence, then compose the answer. A verify result requests research or clarification, never guesses. No automatic fetching.
 
 Run python3 -m unittest discover -s tests and python3 evaluate.py on changes. Follow SOURCES.md for patch review and rebuild the kit and hosted tables with python3 publish.py. Keep live states, secrets and personal account data out of version control. Publish only reviewed, anonymized changes to the personal repository.
+
+
+## Development handoff
+
+Use this repository independently of any previous conversation. If the user supplies only the repository for onboarding, inspect it and establish the baseline first. If they give a specific task, prioritize it. Do not assume access to a private project, an authenticated GitHub account or the original computer.
+
+1. Read [README.md](README.md#requirements-and-current-scope) for current decisions, then [PROJECT_SPEC.md](PROJECT_SPEC.md) for the complete original requirements. The current visibility and live coaching decisions take precedence over the original specification. Treat the historical questions as test scenarios. Verify factual expectations independently.
+2. Follow a question through [copilot.py](copilot.py) from ask to routing, lookup or strategy. Inspect [knowledge.json](knowledge.json), [SOURCES.md](SOURCES.md) and [the project configuration](PROJECT_INSTRUCTIONS.md). Keep deterministic rules separate from guide judgments. Use local data when the scope matches. Research missing or stale facts before extending the snapshot.
+3. Run `python3 check.py` at the repository root with Python 3.10+. No installation or network is required. Compare the output with [the baseline](evals/baseline.json) and [grading criteria](evals/RUBRIC.md). Report failures with a reproducible example. A checkout without execution support can be reviewed statically. Identify any checks you could not run.
+4. For an initial assessment, summarize the working features, the measured baseline and the three highest-impact gaps against section 15. Give an acceptance test for each. For implementation work, add a failing example before fixing the selected gap. Preserve the historical replay.
+5. After changing code, knowledge or instructions, run `python3 publish.py`, then `python3 check.py`. Review the generated diff, including the ZIP contents. Update this guide when scope, verification or outstanding work changes. The public repository must remain usable without credentials. Do not publish personal chats, private project links or secrets.
+
+### Where to continue
+
+- **Answer quality.** [evaluate.py](evaluate.py) checks routes and action labels with structured deltas. It does not grade full conversational answers or parse those deltas from speech. Independently evaluate the 17 questions using the rubric, including wrong recipes, incorrect unlocks and invented state as hard failures. Keep the held-out cases out of tuning.
+- **Patch coverage.** Only international standard 19.2 is bundled. A new snapshot should be selectable by exact ruleset, preserve previous results and route mismatches to verification. Start with the [update procedure](SOURCES.md#updating).
+- **Client integration.** A personal ChatGPT text trial verified Python execution, both complete item pairs, retention of three upgraded units, an unknown Zac star level and a new-game reset. Repeat these checks after replacing the three project files and instructions. Test a spoken replay separately and measure first useful answer time. No voice, cost or token baseline is available.
+
+### Delivery
+
+The main branch contains the authoritative source. GitHub Pages serves docs/ with static GET endpoints described in [OpenAPI](docs/openapi.json). Run `python3 publish.py` to regenerate the kit and tables. [docs/index.html](docs/index.html) is maintained separately. Check that the published ZIP matches the local build and that a clean anonymous clone passes `python3 check.py`. Releases and personal ChatGPT project files are separate snapshots. A Git push alone does not refresh either. The project configuration and three files named in README are sufficient to reproduce the setup on another account.

@@ -1,12 +1,16 @@
 # TFT Copilot
 
-[中文使用指南](https://tianyixia55.github.io/tft-copilot/) · [下载 ChatGPT 工具包](https://tianyixia55.github.io/tft-copilot/tft-copilot.zip) · [启动指令](START.txt) · [Original project specification](PROJECT_SPEC.md) · [Agent instructions](AGENTS.md)
+**接手开发**　从 [AGENTS.md](AGENTS.md#development-handoff) 开始。读完[原始需求](PROJECT_SPEC.md)和下方的变更说明，运行 `python3 check.py`。仓库包含接手所需的代码、数据、评测和个人 ChatGPT 项目配置，无需之前的聊天记录或额外提示词。
+
+**日常使用**　在已配置的 ChatGPT 项目里直接提问。新账号可按[配置指南](https://tianyixia55.github.io/tft-copilot/)重建私人项目，也可以在能运行 Python 的 Agent 中直接使用本仓库。
 
 A Chinese and English TFT reference and replay coach for international standard Set 19, patch 19.2. The first composition is Juggernaut Ashe. This historical reference covers selected units and three traits. Verify other versions separately.
 
 ## Start in ChatGPT
 
-Download the kit and attach it with [this prompt](START.txt) to a text chat with Python and file analysis enabled. The ZIP includes the actual engine and snapshot. The first calculation should find two complete item pairs. The assistant should report if it cannot run code. Use the same conversation for further questions. A standalone Markdown file is only a reference. Voice and file execution depend on the client. Download a new copy to receive changes.
+In an existing TFT Copilot project, ask a question directly. For another account, create a personal ChatGPT project with project-only memory. Set its instructions once from [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) and add [copilot.py](copilot.py), [knowledge.json](knowledge.json) and [CHATGPT.md](CHATGPT.md) as project files. The [kit](docs/tft-copilot.zip) includes all four files. Ask normally in a new chat. The project is private. Anyone can clone the code without access to that project.
+
+Verify setup with a 19.2 replay. One Bow, one Gloves and two Tears yield Last Whisper + Blue Buff or Void Staff + Hand of Justice when all components are consumed. Check that the client ran Python before reporting a tool result. Text-only clients can use the reference. Voice support depends on the client.
 
 For an optional GPT with Actions, import [the OpenAPI schema](https://tianyixia55.github.io/tft-copilot/openapi.json) with no authentication. The five read-only GET operations return versioned tables. They accept no personal inputs. Python calculations and state updates run in your own environment. No user state is hosted here. Never send private data to a public repository. Use static information during play and personalized coaching during replay.
 
@@ -26,13 +30,10 @@ Use Python 3.10+ and Git. No additional dependencies. The source of truth is mai
 ```sh
 git clone https://github.com/tianyixia55/tft-copilot.git
 cd tft-copilot
-python3 publish.py
-python3 -m unittest discover -s tests -v
-python3 evaluate.py
-git diff --exit-code -- CHATGPT.md docs
+python3 check.py
 ```
 
-The replay uses 17 rewritten questions. The original private transcript is excluded. Tests check tool selection, state changes, calculations and structured actions. They do not certify the quality of a model's free-form answers. See [evaluation criteria](evals/RUBRIC.md) and [baseline](evals/baseline.json).
+The check runs offline and requires no account. It validates the checked-in distribution, then runs the replay and prints current latency measurements. The replay uses 17 rewritten questions. The original private transcript is excluded. Tests check tool selection, state changes, calculations and structured actions. They do not certify the quality of a model's free-form answers. See [evaluation criteria](evals/RUBRIC.md) and [baseline](evals/baseline.json).
 
 ## Agent interface
 

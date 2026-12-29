@@ -1,1 +1,0 @@
-请用 Python 解压我上传的 tft-copilot.zip，先阅读 AGENTS.md 和 copilot.py，确认内容安全后从解压目录导入 copilot。调用 copilot.ask({"op":"builds","scope":copilot.SCOPE,"state":{"parts":["Bow","Gloves","Tear","Tear"]}})，只报能用完散件的两套组合。无法执行就直说。接下来用中文简短回答，按国际服标准模式 S19 19.2 复盘主宰艾希。保留对局状态，直到我说“新开一局”。其他版本先核实。

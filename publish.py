@@ -68,7 +68,7 @@ def build(out=OUT):
             "copilot.py",
             "knowledge.json",
             "CHATGPT.md",
-            "START.txt",
+            "PROJECT_INSTRUCTIONS.md",
         ]:
             z.writestr(
                 ZipInfo(name), (ROOT / name).read_bytes(), compress_type=ZIP_DEFLATED

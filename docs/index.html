@@ -2,25 +2,21 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TFT Copilot · 使用指南</title>
 <style>
-body{background:#111b25;color:#edf5f7;margin:auto;max-width:680px;padding:9vh 6vw;font:17px/1.7 system-ui,sans-serif}a{color:#70dec4}h1{font-size:clamp(40px,9vw,74px);margin:0;letter-spacing:-.06em}h2{font-size:22px;margin-top:2em}small{color:#9fb9c6}textarea{display:block;font:inherit;color:inherit;background:#192c39;width:100%;box-sizing:border-box;border:1px solid #37525e;padding:1em;border-radius:10px}button,.download{display:inline-block;background:#77e8c6;color:#102630;padding:.7em 1em;border:none;border-radius:8px;font:bold 16px system-ui;text-decoration:none;cursor:pointer;margin:12px 1em 12px 0}button{background:#d4e6ef}footer{border-top:1px solid #37525e;margin-top:2.5em;padding-top:1em}p{margin:.7em 0}
+body{background:#111b25;color:#edf5f7;margin:auto;max-width:680px;padding:9vh 6vw;font:17px/1.7 system-ui,sans-serif}a{color:#70dec4}h1{font-size:clamp(40px,9vw,74px);margin:0;letter-spacing:-.06em}h2{font-size:22px;margin-top:2em}small{color:#9fb9c6}.download{display:inline-block;background:#77e8c6;color:#102630;padding:.7em 1em;border:none;border-radius:8px;font:bold 16px system-ui;text-decoration:none;cursor:pointer;margin:12px 1em 12px 0}footer{border-top:1px solid #37525e;margin-top:2.5em;padding-top:1em}p{margin:.7em 0}
 </style>
 <main><small>国际服标准模式　/　S19 · 19.2　/　主宰艾希</small>
 <h1>TFT Copilot</h1>
 <p>在 ChatGPT 里用中文复盘对局、查解锁条件、计算装备组合。这个版本只覆盖上方标明的历史补丁。</p>
-<h2>1　下载工具包</h2>
-<p>内含 Python 计算引擎、游戏数据和使用说明。无需登录 GitHub。</p>
+<h2>已经有 TFT Copilot 项目？</h2>
+<p>在项目里直接提问。每局用一个新对话，或说“新开一局”重置状态。</p>
+<h2>在另一个账号配置一次</h2>
+<p>下载并解压工具包，在个人 ChatGPT 里新建项目，选择项目专属记忆。</p>
 <a class="download" href="tft-copilot.zip" download>下载工具包 ↓</a> <a href="https://github.com/tianyixia55/tft-copilot">查看完整代码</a>
-<h2>2　在支持 Python 的 ChatGPT 对话中上传 ZIP</h2>
-<p>把下面这段话和文件一起发送。先用文字确认计算成功，再继续提问。</p>
-<textarea readonly rows="7" id="prompt" aria-label="启动指令">请用 Python 解压我上传的 tft-copilot.zip，先阅读 AGENTS.md 和 copilot.py，确认内容安全后从解压目录导入 copilot。调用 copilot.ask({&quot;op&quot;:&quot;builds&quot;,&quot;scope&quot;:copilot.SCOPE,&quot;state&quot;:{&quot;parts&quot;:[&quot;Bow&quot;,&quot;Gloves&quot;,&quot;Tear&quot;,&quot;Tear&quot;]}})，只报能用完散件的两套组合。无法执行就直说。接下来用中文简短回答，按国际服标准模式 S19 19.2 复盘主宰艾希。保留对局状态，直到我说“新开一局”。其他版本先核实。</textarea>
-<button id="copy">复制启动指令</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">打开 ChatGPT ↗</a>
-<h2>3　核对第一次计算</h2>
+<p>把 PROJECT_INSTRUCTIONS.md 的内容保存到项目设置的“指令”。将 copilot.py、knowledge.json 和 CHATGPT.md 添加到项目来源。之后直接提问即可。</p>
+<h2>核对第一次计算</h2>
 <p>弓、拳套和两个水滴应该有两套用完散件的组合。</p>
 <ul><li>轻语 + 蓝霸符</li><li>虚空之杖 + 正义之手</li></ul>
 <p>如果对话没有 Python 工具，只能参考资料。语音模式的工具支持可能不同。对局中可查静态规则，个性化分析用于赛后复盘。</p>
 <footer><small>开发者　<a href="openapi.json">只读 OpenAPI</a>　·　<a href="https://github.com/tianyixia55/tft-copilot/blob/main/AGENTS.md">Agent 接手说明</a>　·　<a href="https://github.com/tianyixia55/tft-copilot/blob/main/SOURCES.md">数据来源</a><br>独立个人项目，与 Riot Games 无隶属关系。本站不接收对局数据。</small></footer>
 </main>
-<script>
-const box=document.querySelector('#prompt'),btn=document.querySelector('#copy');
-btn.onclick=async()=>{box.select();try{await navigator.clipboard.writeText(box.value);btn.textContent='已复制'}catch{btn.textContent='已选中，请手动复制'}};
-</script></html>
+</html>
