@@ -38,3 +38,26 @@ Use a stable opaque attempt token on retry; distinct operations use distinct tok
 `report` lists **every** known slow inquiry with its category, route, timestamps, ready latency (if available) and measured stages; includes failed, cancelled and still-pending inquiries. Also shows coverage counts, orphan IDs, successful P50/P95 (nearest rank), measured-stage distributions and per-route distributions. Always give `n`; with just a few inquiries P95 may simply be the maximum. Event-level retries can be present in the append-only file; inquiry/attempt statistics deduplicate them. Start/finish timestamps that disagree are not treated as successful durations. An invalid JSONL/corrupt file gives an error instead of quietly losing history. Directory permissions must be private; the journal itself is 0600. Back up privately if needed.
 
 For investigation, compare like categories/scopes and separate cache, engine, agent, and agent+source. Verify improvements against **new real** received→useful reply samples. `python3 -B bench_proxy.py` compares warmed engine, cold engine CLI and cold instrumented fast CLI for a historical scoped rule: disposable samples only, not end-to-end response time. No synthetic or benchmark samples in the real journal. Default SLA is a diagnostic threshold, not a service guarantee.
+
+
+## 2026-12-31: deterministically reject conflicting equipment advice
+
+Correctness regression, not a general latency optimization. Five alternating cold
+CLI pairs on the same actual conflicting Viego guide (private fixture; the
+synthetic failure is covered by `test_old_conflicting_equipment_panel`):
+
+| Same input | Accepted main `454f7ed` | New renderer |
+|---|---:|---:|
+| Median CLI wall time | 2,137.68 ms | 380.91 ms |
+| Max of five samples | 2,650.42 ms | 415.36 ms |
+| Incorrect output produced | 5/5 | 0/5 |
+
+82.18% reduction in work spent on invalid requests; new validation rejects
+before PNG generation. Five old/new paired milliseconds: 2650.42/372.43,
+2531.78/411.30, 2137.68/415.36, 1809.93/343.89, 1465.92/380.91.
+A separate intermediate-layout comparison measured corrected valid output
+1,863.74 ms vs 1,589.15 ms for the old invalid output. The format and content
+changed; this is not evidence of faster valid renders or chat responses.
+101 tests passed; 17 independent plus 17 stateful replay inquiries passed with
+zero network requests; each of five revised guide artifacts reproduced
+byte-identically in three renders. No private fixtures or images are published.

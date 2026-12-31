@@ -116,3 +116,66 @@ Use `stage_feasibility.audit(guide)` to inspect legacy failures without creating
 a misleading new rendered image. The independently reviewed source data and
 strict CLI gate receipt must accompany release, and follow-up/source revisions
 must preserve explicit transition and shared-prefix coordinate checking.
+
+## Board-anchored transition layout and OR path gate
+
+The board is drawn from the exact reviewed stage positions. Every destination
+cell contains its current portrait, ordered gear icons, and an upward arrow
+from any eligible replaced portrait(s). Current OR choices occupy that slot in
+priority order (a repositioned alternative is drawn at its actual alternative
+hex); they do not occupy additional population. An explicit addition is marked
+`+`; standalone removals are shown above the board. Gear transferred from
+retained holders is marked at the destination, with duplicate/remover method
+kept visible. Current role ordering and within-role item priority remain
+separate.
+
+`alternative_next.py` checks every prior/current OR combination, including
+exact roster changes and item transfer roles. `role_redirects` supplies explicit
+role continuity when a reviewed route merges/reassigns equipment. The visual
+projection in `board_swap_layout.py` preserves these receipts but suppresses
+unhelpful mathematical downgrades, e.g. replacing a pre-owned upgraded target
+with its absence-only backup. Suppression is visual only: all raw transition
+pairs remain in the receipt; it is not a combat-strength claim. The report
+records the visible transition pairs and the suppressed set. Stage conditions
+and alternate acquisition gates remain in reviewed model notes, not invented
+by the renderer.
+
+The layout is not a simulation or a source validator for combat-strength
+rankings. It cannot establish that a recommended unit is always stronger than
+an alternative; such evidence belongs in the guide model. It ensures each
+reviewed transition is accounted for and each rendered swap is anchored to its
+destination. Screenshots and private guide assets/receipts stay outside the repo.
+
+```sh
+python -B -m unittest discover -s tests -p 'test_alternative_next.py'
+python -B -m unittest discover -s tests -p 'test_board_swap_layout.py'
+```
+
+## Equipment slots: one deterministic recommendation channel
+
+The canonical `role_items` list is ordered. Optional `role_item_options`
+adds slot-level priority (rank 1, 2, 3; same rank explicitly means equal
+priority) and at most two alternatives per slot. The primary sequence must
+match the canonical ordered list exactly. Each alternative names an allowed
+actual recipient, an existing guide source URL, and a build witness with exactly
+the canonical items except for the one replaced slot. A duplicate backup, a
+wrong slot witness, an unrelated holder, or inconsistent primary sequence
+fails closed. Alternative evidence remains observational or authored advice,
+not causal proof.
+
+Every portrait reads this same projection in the roster and each board stage.
+Partial temporary-holder lists are ordered subsets of the canonical role;
+backups for the final recipient are not automatically recommended for
+temporary holders. Numeric item rank and OR alternatives are shown under the
+portrait; choose one item from each column. Item slots are separate from
+champion role priorities. Gear-only legacy panel headings or item icons in
+general panels are prohibited, including item assets identified by source path,
+so a second contradictory equipment recommendation cannot enter that channel.
+Non-gear panels such as music mixer, augment and tactical notes remain.
+The linter cannot automatically prove free-text prose truth or the correctness
+of external evidence; the structured item evidence must be reviewed separately.
+
+Run `python -B -m unittest discover -s tests -p 'test_equipment_slots.py'`.
+The regression fixtures include the previous contradictory equipment panel,
+a disguised item icon, mismatched role order, wrong single-slot build, missing
+source, wrong recipient, duplicates and tied priorities.

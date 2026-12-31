@@ -7,6 +7,9 @@ P=pathlib.Path(__file__).resolve().parent
 import visual_card as v
 import transition_lint as lint
 import stage_feasibility as feasibility
+import alternative_next as alternatives
+import board_swap_layout as boardlayout
+import equipment_slots as equipment
 def read(path):return json.loads(path.read_text(),object_pairs_hook=lint.json_obj)
 def sha(b):return hashlib.sha256(b).hexdigest()
 def resolve(base,path):return (base/path).resolve()
@@ -32,7 +35,7 @@ def load(guide, overrides=None, asset_root=None, strict_feasibility=True):
   audit=feasibility.audit(g)
   check(not audit['errors'],'stage feasibility failed: '+json.dumps(audit['errors'],ensure_ascii=False))
   g['_feasibility_audit']=audit
- needed=set(U)|{i for items in roles.values() for i in items}|set(g['commit'].get('icons',[]))
+ needed=set(U)|{i for items in roles.values() for i in items}|set(g['commit'].get('icons',[]))|equipment.validate(g)
  for panel in g.get('panels',[]):
   for row in panel['rows']:needed.update(row.get('icons',[]))
  for rec in g.get('unlock_records',[]):
@@ -79,7 +82,21 @@ def load(guide, overrides=None, asset_root=None, strict_feasibility=True):
    check(n<=min(len(routes[0]['stages']),len(rt['stages'])),'shared prefix length invalid')
    check([s['board'] for s in routes[0]['stages'][:n]]==[s['board'] for s in rt['stages'][:n]],'shared prefix coordinates mismatch')
    check(main['stages'][:n]==m['stages'][:n] and main['transitions'][:n-1]==m['transitions'][:n-1],'shared prefix mismatch')
- asset={};hashes={}
+  rt['_alternative_next']=alternatives.route_plans(rt,roles)
+  for j,st in enumerate(rt['stages']):
+   st['_alternative_next']=rt['_alternative_next']['visible'].get(st['id'],[])
+   st['_board_layout']=boardlayout.plan(rt,j,roles)
+   opts=st['_board_layout']['options'];ms=m['stages'][j]
+   for role,u in ms['item_holders'].items():
+    equipment.attach(g,role,u,ms.get('_item_roles',{}).get(role,roles[role]),opts)
+   for choice in st.get('feasibility',{}).get('slot_choices',[]):
+    for alt in choice['alternatives']:
+     for role,target_u in alt.get('role_redirects',{}).items():
+      if target_u==alt['unit']:equipment.attach(g,role,target_u,ms.get('_item_roles',{}).get(role,roles[role]),opts)
+   for opt in opts.values():
+    check([q['primary'] for q in opt.get('item_slots',[])]==opt['items'],st['id']+' portrait gear projection mismatch')
+ equipment.validate_holder_assignments(g)
+ asset={};hashes={};asset_records={}
  for raw in g['asset_manifests']:
   mf=resolve(guide.parent,raw);check(mf.is_relative_to(asset_root),'asset manifest outside project')
   for key,row in read(mf).items():
@@ -87,13 +104,14 @@ def load(guide, overrides=None, asset_root=None, strict_feasibility=True):
    path=resolve(mf.parent,row['file']);check(path.is_relative_to(asset_root),'asset outside project')
    check(row['source'].startswith('https://'),'invalid source')
    b=path.read_bytes();check(sha(b)==row['sha256'],'asset mismatch '+key);Image.open(io.BytesIO(b)).verify()
-   asset[key]=b;hashes[key]=row['sha256']
+   asset[key]=b;hashes[key]=row['sha256'];asset_records[key]=row
  check(set(asset)==needed,'missing assets '+repr(sorted(needed-set(asset))))
+ equipment.validate_panel_assets(g,asset_records)
  return g,asset,hashes
 class Guide(v.Renderer):
  def __init__(self,g,asset):
   self.g=g;self.U=g['units'];self.roles=g['role_items'];super().__init__({'units':[dict(id=k,cost=x[0]) for k,x in self.U.items()]},asset)
-  self.im=Image.new('RGB',(1200,12000),v.BG);self.d=ImageDraw.Draw(self.im);self.y=20;self.num=0
+  self.im=Image.new('RGB',(1200,18000),v.BG);self.d=ImageDraw.Draw(self.im);self.y=20;self.num=0
  def t(self,s,x,y,size=26,color=v.WHITE,b=False,anchor=None,maxw=None):
   if maxw:
    check(self.d.textlength(str(s),font=self.font(min(size,15),b))<=maxw,'text overflow: '+str(s))
@@ -104,6 +122,24 @@ class Guide(v.Renderer):
   d={}
   for role,u in s['item_holders'].items():d.setdefault(u,[]).extend(s.get('_item_roles',{}).get(role,self.roles[role]))
   return d
+ def slots(self,man):
+  d={}
+  for role,u in man['item_holders'].items():
+   d.setdefault(u,[]).extend(equipment.project(self.g,role,man.get('_item_roles',{}).get(role,self.roles[role]),u))
+  return d
+ def gear_h(self,slots,size):
+  return 0 if not slots else size+27+max((len(q['alternatives']) for q in slots),default=0)*(size+20)
+ def draw_gear(self,slots,cx,y,n):
+  if not slots:return
+  gap=4;total=len(slots)*n+(len(slots)-1)*gap;xx=cx-total//2
+  for j,q in enumerate(slots):
+   x=xx+j*(n+gap)
+   self.t(str(q['rank']),x+n//2,y+7,18,v.GOLD,True,'mm')
+   self.icon(q['primary'],x,y+19,n)
+   for i,item in enumerate(q['alternatives']):
+    yy=y+19+n+7+i*(n+20)
+    self.t('OR',x+n//2,yy,16,v.GOLD,True,'mm')
+    self.icon(item,x,yy+11,n)
  def board(self,b,man,x,y,step=88):
   slots={(r,c):k for k,r,c in b};items=self.items(man);ic=self.icon
   for r in range(1,5):
@@ -117,8 +153,8 @@ class Guide(v.Renderer):
      for j,it in enumerate(its):ic(it,xx+j*(n+2),cy+int(step*.22),n)
  def roster(self,rt,record=False):
   t=self.t;ic=self.icon;order=rt['final_roster'];priority=rt.get('priority',{});items=self.items(next(x for x in rt['_manifest']['stages'] if x['id']==rt['_roster_stage']))
-  y=self.y;self.rect(35,y,1130,195)
-  if record:self.row_rect=(35,y,1166,y+196)
+  y=self.y;all_slots=self.slots(next(x for x in rt['_manifest']['stages'] if x['id']==rt['_roster_stage']));step=1100//len(order);gn=min(35,(step-10)//3);height=max(195,143+max((self.gear_h(q,gn) for q in all_slots.values()),default=0)+10);self.rect(35,y,1130,height)
+  if record:self.row_rect=(35,y,1166,y+height+1)
   step=1100//len(order);sz=min(100,step-26)
   for i,k in enumerate(order):
    xx=50+i*step;cx=xx+step//2
@@ -126,10 +162,9 @@ class Guide(v.Renderer):
    ic(k,cx-sz//2,y+12,sz,stars=stars)
    if k in priority:self.rect(xx+6,y+7,28,28,v.BG,5);t(priority[k],xx+20,y+21,21,v.GOLD,True,'mm')
    t(self.U[k][1],cx,y+125,21,v.WHITE,True,'mm',maxw=step-4)
-   its=items.get(k,[]);n=min(35,(step-10)//max(1,len(its)))
-   for j,z in enumerate(its):ic(z,cx-(len(its)*n)//2+j*n,y+143,n-2)
+   its=items.get(k,[]);self.draw_gear(all_slots.get(k,[]),cx,y+143,gn)
    if not its:t(str(self.U[k][0])+'費',cx,y+160,23,v.SUB,True,'mm')
-  self.y+=210
+  self.y+=height+15
  def transition(self,tr,man,x,y,maxx=1148):
   t=self.t;ic=self.icon
   t('保留',x,y+14,24,v.MINT,True)
@@ -164,37 +199,139 @@ class Guide(v.Renderer):
     text='留牌／備牌或拆裝器' if a in man['board'] and b and a!=b else ('新裝備／有餘才給' if a is None else '裝備轉移')
     t(text,xx+4,y+12,20,v.SUB,maxw=205);xx+=205
   return y+56
+ def alternative_plan_height(self,plan):
+  tr=plan['transition']
+  moves=130*len(tr['swaps'])+75*(len(tr['removed'])+len(tr['added']))
+  extra=set((q['from'],q['to'],q.get('method',''))for q in tr['item_transfers'] if not(q['from'] and q['to'] and any(z['out']==q['from'] and z['in']==q['to'] for z in tr['swaps'])) and not(q['from'] is None and q['to'] in tr['added']))
+  return 174+54*max(0,(moves-1)//900)+56*len(extra)
+ def alternative_plan(self,plan,x,y):
+  self.line(x,y+3,1148,y+3)
+  t=self.t;ic=self.icon;kind=plan['kind'];selected=list(plan['old']['aliases'].values())
+  t('如果上了',x,y+13,23,v.GOLD,True)
+  for i,u in enumerate(selected):ic(u,x+110+i*50,y+6,43)
+  tx=x+117+len(selected)*50
+  label={'terminal':'同級尚未成型｜主牌到手再換','carry_forward':'仍符合下一階條件｜續用替代牌','rejoin_if_needed':'不符替代條件且主牌齊才回主線','next':'主牌及解鎖齊才轉 Lv'+str(plan['target_level'])}[kind]
+  t(label,tx,y+13,22,v.MINT,True,maxw=1148-tx)
+  end=self.transition(plan['transition'],plan['target'],x,y+57)
+  check(end<=y+self.alternative_plan_height(plan),'alternative transition overflow')
+  return y+self.alternative_plan_height(plan)
+ def wrap_text(self,text,width,size=27,b=False):
+  lines=[];line=''
+  for ch in str(text):
+   if line and self.d.textlength(line+ch,font=self.font(size,b))>width:
+    lines.append(line);line=ch
+   else:line+=ch
+  if line:lines.append(line)
+  return lines
+ def visual_card_height(self,opt):
+  sources=list(dict.fromkeys(a for k,a,_ in opt['moves'] if k=='swap'))
+  gear=list(dict.fromkeys((a,ret)for a,ret,_,_ in opt['gear']))
+  return max(112,83+self.gear_h(opt.get('item_slots',[]),38))+(math.ceil(len(sources)/2)*65+24 if sources else 0)+(len(gear)*52 if gear else 0)
+ def draw_board_option(self,opt,x,y,w):
+  t=self.t;ic=self.icon;cx=x+w//2;cy=y
+  sources=list(dict.fromkeys(a for k,a,_ in opt['moves'] if k=='swap'))
+  gear=list(dict.fromkeys((a,ret)for a,ret,_,_ in opt['gear']))
+  added=any(k=='add' for k,_,_ in opt['moves']);retained=any(k=='retain' for k,_,_ in opt['moves'])
+  # All current primary units start at one physical row baseline. Incoming
+  # previous cards are below the target, with an UP arrow visibly anchored to it.
+  sz=90;ic(opt['unit'],cx-sz//2,cy,sz,highlight=False)
+  if opt['rank']>1:
+   self.rect(x+2,cy+2,46,33,v.BG,5);t('OR'+str(opt['rank']),x+25,cy+18,20,v.GOLD,True,'mm')
+  elif any(q.get('primary')==opt['unit'] and q['rank']>1 for q in self._board_options.values()):
+   self.rect(x+3,cy+2,30,30,v.BG,5);t('1',x+18,cy+17,25,v.MINT,True,'mm')
+  if added:
+   self.rect(x+w-34,cy+1,31,30,v.P2,5);t('+',x+w-19,cy+15,26,v.MINT,True,'mm')
+  if retained and (sources or added):
+   self.rect(x+3,cy+58,53,28,v.BG,5);t('已有留',x+30,cy+71,17,v.MINT,True,'mm')
+  slots=opt.get('item_slots',[]);self.draw_gear(slots,cx,cy+83,38)
+  cy+=max(112,83+self.gear_h(slots,38))
+  if sources:
+   t('↑',cx,cy+10,30,v.GOLD,True,'mm');cy+=24
+   for j in range(0,len(sources),2):
+    row=sources[j:j+2]
+    if len(row)==1:
+     sz=63;ic(row[0],cx-sz//2,cy,sz)
+    else:
+     sz=56;ic(row[0],x+2,cy,sz);ic(row[1],x+w-sz-2,cy,sz)
+     t('OR',cx,cy+29,18,v.GOLD,True,'mm')
+    cy+=65
+  for a,keep in gear:
+   ic(a,cx-56,cy+2,44);t('移裝',cx+13,cy+13,20,v.MINT,True,'mm')
+   if keep:t('備份／卸裝',cx+13,cy+35,16,v.SUB,True,'mm')
+   cy+=52
+  check(cy<=y+self.visual_card_height(opt),'board option overflow')
+  return cy
+ def grid_row_height(self,cells,r):
+  sizes=[sum(self.visual_card_height(z)+4 for z in cells.get((r,c),[]))+12 for c in range(1,8)]
+  return max(122,*sizes) if any((r,c)in cells for c in range(1,8))else 62
+ def draw_stage_grid(self,layout,x,y):
+  cells=layout['cells'];step=144;w=136;rpad=7;cy=y
+  self._board_options=layout['options']
+  for r in range(1,5):
+   rowh=self.grid_row_height(cells,r)
+   # Aligned backgrounds make actual positions visible even when one cell has a
+   # tall swap/OR list. Empty cells use a conventional shallow hex.
+   for c in range(1,8):
+    xx=x+(c-1)*step+(step//2 if r%2==0 else 0);opts=cells.get((r,c),[])
+    center=xx+w//2
+    if opts:
+     h=sum(self.visual_card_height(z)+4 for z in opts)+12
+     p=[(xx+12,cy),(xx+w-12,cy),(xx+w,cy+15),(xx+w,cy+h-15),(xx+w-12,cy+h),(xx+12,cy+h),(xx,cy+h-15),(xx,cy+15)]
+     self.d.polygon(p,fill='#1c2d40',outline=v.MINT if opts[0]['rank']==1 else v.GOLD,width=2)
+     yy=cy+6
+     for j,opt in enumerate(opts):
+      if j:self.d.line((xx+9,yy,xx+w-9,yy),fill=v.GOLD,width=2)
+      yy=self.draw_board_option(opt,xx,yy,w)+4
+     check(yy<=cy+h,'cell overflow')
+    else:
+     rr=min(48,rowh//2-2);my=cy+min(56,rowh//2)
+     self.d.polygon([(center+rr*math.cos(math.radians(60*i-90)),my+rr*math.sin(math.radians(60*i-90)))for i in range(6)],fill='#142333',outline=v.LINE,width=2)
+   cy+=rowh+rpad
+  return cy
  def stage(self,st,man,tr,record=False):
-  t=self.t;y=self.y;notes=st.get('notes',[])
-  choices=st.get('feasibility',{}).get('slot_choices',[])
-  choice_h=sum(68*len(slot['alternatives']) for slot in choices)
-  h=365+choice_h
-  if tr:
-   # Reserve enough space for transitions, including wrapping additions and separate transfers.
-   moves=130*len(tr['swaps'])+75*(len(tr['removed'])+len(tr['added']))
-   h+=112+54*max(0,(moves-1)//980)
-   extra=set((q['from'],q['to'],q.get('method',''))for q in tr['item_transfers'] if not(q['from'] and q['to'] and any(s['out']==q['from'] and s['in']==q['to'] for s in tr['swaps'])) and not(q['from'] is None and q['to'] in tr['added']))
-   if extra:h+=56*math.ceil(len(extra)/3)
-  self.rect(35,y,1130,h)
-  t(st['round']+'  Lv'+str(st['level']),55,y+12,28,v.GOLD,True)
-  t(st['title'],340,y+12,28,v.WHITE,True,maxw=800)
-  self.board(st['board'],man,55,y+49,88)
-  if record:self.board_rect=(35,y,1166,y+360)
-  for i,n in enumerate(notes):t(n,770,y+84+i*43,25,v.MINT if i==0 else v.SUB,i==0,maxw=375)
-  cy=y+350
-  if choices:
-   self.line(50,cy,1148,cy)
-   for slot in choices:
-    for j,alt in enumerate(slot['alternatives'],2):
-     cy+=6
-     t('1',60,cy+13,24,v.MINT,True);self.icon(slot['primary'],85,cy,49)
-     t('OR',150,cy+13,24,v.GOLD,True);t(j,200,cy+13,24,v.GOLD,True);self.icon(alt['unit'],228,cy,49)
-     move='同格替換' if not alt.get('reposition') else '換位 R%dC%d'%tuple(alt['reposition'])
-     t(move+'｜'+alt['condition'],295,cy+13,23,v.SUB,maxw=850)
-     cy+=62
-  if tr:
-   self.line(50,cy,1148,cy);end=self.transition(tr,man,55,cy+5);check(end<=y+h+5,'transition overflow')
-  self.y=y+h+15
+  t=self.t;ic=self.icon;y=self.y;layout=st['_board_layout']
+  # Use a full-width board; notes and conditional source facts are legible above
+  # it, not tiny row-based swap tables beneath. All swap icons live on cells.
+  header=[]
+  for n in st.get('notes',[]):header.append(('note',None,n))
+  for opt in layout['options'].values():
+   if opt['rank']>1:
+    prefix='OR '+str(opt['rank'])+'｜'+self.U[opt['primary']][1]+'位置'
+    if opt.get('reposition'):prefix+=' → R%dC%d'%opt['reposition']
+    header.append(('choice',opt['unit'],prefix+'｜'+opt['condition']))
+  for a,condition,selection in layout['removed']:
+   label='退場' + ('｜前階：'+ '／'.join(self.U[x][1]for x in condition) if condition else '')
+   if selection:label+='；本階選'+ '／'.join(self.U[x][1]for x in selection)
+   header.append(('remove',a,label))
+  for a,role,condition,selection in layout['held_gear']:
+   label='有裝先留在備戰席等合適棋子'
+   if condition:label+='｜前階'+ '／'.join(self.U[x][1]for x in condition)
+   if selection:label+='；本階'+ '／'.join(self.U[x][1]for x in selection)
+   header.append(('gear',a,label))
+  for q in layout['redirects']:
+   header.append(('gear',q['alt'],'該備選的裝備轉給 '+self.U[q['target']][1]))
+  prepared=[];hh=58
+  for kind,unit,txt in header:
+   size=27;lines=self.wrap_text(txt,1010 if unit else 1080,size)
+   h=max(52 if unit else 35,34*len(lines));prepared.append((kind,unit,lines,h));hh+=h+3
+  if any(len(z['moves'])>1 for z in layout['options'].values()):
+   prepared.append(('note',None,['箭頭表示換成該格目標；已在場則留，強勢 OR 不必強換。'],39));hh+=42
+  cells=layout['cells'];gh=sum(self.grid_row_height(cells,r)+7 for r in range(1,5))
+  total=hh+gh+18
+  check(y+total<18000,'stage layout exceeds canvas')
+  self.rect(35,y,1130,total)
+  t(st['round']+'  Lv'+str(st['level']),55,y+10,30,v.GOLD,True,maxw=280)
+  t(st['title'],340,y+10,30,v.WHITE,True,maxw=800)
+  yy=y+57
+  for kind,unit,lines,h in prepared:
+   xx=55
+   if unit:ic(unit,55,yy+3,46);xx=115
+   for j,line in enumerate(lines):t(line,xx,yy+j*34,27,v.GOLD if kind in ('choice','remove') else v.SUB,kind=='choice',maxw=1140-xx)
+   yy+=h+3
+  end=self.draw_stage_grid(layout,51,y+hh)
+  check(end<=y+total,'stage board overflow')
+  if record:self.board_rect=(35,y,1166,y+total)
+  self.y=y+total+15
  def panel(self,p):
   t=self.t;ic=self.icon;y=self.y;rows=p['rows'];h=63+64*len(rows);self.rect(35,y,1130,h,'#253b42')
   t(p['title'],55,y+11,29,v.MINT,True)
@@ -204,24 +341,10 @@ class Guide(v.Renderer):
    tx=55+54*len(icons)+15;t(row['text'],tx,yy+12,24,v.SUB,maxw=1137-tx)
   self.y+=h+15
  def compact(self,rt):
-  t=self.t;ic=self.icon;m=rt['_manifest'];y=self.y
-  self.rect(35,y,1130,54,'#243b40');t(rt.get('title',rt['id']),55,y+9,27,v.MINT,True);self.y+=66
-  for i,tr in enumerate(m['transitions']):
-   y=self.y
-   simple=(not tr['item_transfers'] and 130*len(tr['swaps'])+75*(len(tr['added'])+len(tr['removed']))<=430)
-   if simple:
-    self.rect(35,y,1130,98,'#21313f')
-    t(rt['stages'][i+1]['title'],55,y+6,23,v.GOLD,True,maxw=1090)
-    yy=y+34;t('留',55,yy+14,21,v.MINT,True)
-    for j,k in enumerate(tr['retained']):ic(k,100+j*48,yy,42)
-    xx=570;t('換／加',xx,yy+12,21,v.GOLD,True);xx+=92
-    for row in tr['swaps']:
-     ic(row['out'],xx,yy,42);self.arrow(xx+45,yy+21);ic(row['in'],xx+68,yy,42);xx+=118
-    for k in tr['removed']:t('−',xx,yy+10,22,v.RED,True);ic(k,xx+20,yy,42);xx+=68
-    for k in tr['added']:t('+',xx,yy+10,22,v.GOLD,True);ic(k,xx+20,yy,42);xx+=68
-    self.y+=110
-   else:
-    self.rect(35,y,1130,225,'#21313f');t(rt['stages'][i+1]['title'],55,y+8,25,v.GOLD,True,maxw=1090);end=self.transition(tr,m['stages'][i+1],55,y+43);check(end<=y+225,'compact transition overflow');self.y+=237
+  self.section(rt.get('title',rt['id']),rt.get('when','可選轉型'))
+  m=rt['_manifest']
+  for i,st in enumerate(rt['stages']):
+   if i>=rt.get('render_from',0):self.stage(st,m['stages'][i],None if i==0 else m['transitions'][i-1])
  def unlocks(self):
   recs=self.g.get('unlock_records',[])
   if not recs:return
@@ -246,10 +369,10 @@ class Guide(v.Renderer):
   xx=55+56*len(commit.get('icons',[]))+15
   for i,n in enumerate(notes):t(n,xx,y+10+i*39,25,v.MINT if i==0 else v.SUB,i==0,maxw=1135-xx)
   self.y+=h+15
-  self.section('成型陣容與裝備','英雄優先級 ①②③；單位內裝備由左至右 1→2→3');self.roster(main,True)
+  self.section('成型陣容與裝備','英雄優先級 ①②③；裝備數字同序，OR 同欄擇一');self.roster(main,True)
   for p in g.get('panels',[]):
    if p.get('after_stage')=='roster':self.panel(p)
-  self.section('各階段站位・換牌與裝備','同格 OR 由優先到備選；裝備左至右，非此時必須齊裝')
+  self.section('各階段站位・換牌與裝備','箭頭換牌；OR 同格棋子或同欄裝備擇一')
   for i,st in enumerate(main['stages']):
    m=main['_manifest'];self.stage(st,m['stages'][i],None if i==0 else m['transitions'][i-1],st['id']==main['_roster_stage'])
    for p in g.get('panels',[]):
@@ -269,7 +392,7 @@ class Guide(v.Renderer):
   for p in g.get('panels',[]):
    if p.get('after_stage') in ('end',None):self.panel(p)
   for line in g['source_lines']:t(line,35,self.y,20,v.SUB,maxw=1120);self.y+=29
-  self.y+=8;check(self.y<12000,'image height exceeds max')
+  self.y+=8;check(self.y<18000,'image height exceeds max')
   return self.im.crop((0,0,1200,self.y))
 def main():
  p=argparse.ArgumentParser();p.add_argument('--guide',type=pathlib.Path,required=True);p.add_argument('--output',type=pathlib.Path,required=True);p.add_argument('--row-output',type=pathlib.Path);p.add_argument('--position-output',type=pathlib.Path);p.add_argument('--manifest-file',action='append');p.add_argument('--report',type=pathlib.Path);p.add_argument('--asset-root',type=pathlib.Path);a=p.parse_args()
@@ -277,7 +400,7 @@ def main():
  rnd=Guide(g,asset);im=rnd.render();im.save(a.output,compress_level=4,optimize=False)
  if a.row_output:im.crop(rnd.row_rect).save(a.row_output,compress_level=4,optimize=False)
  if a.position_output:im.crop(rnd.board_rect).save(a.position_output,compress_level=4,optimize=False)
- report={'id':g['id'],'sha256':sha(a.output.read_bytes()),'size':im.size,'asset_hashes':hashes,'guide_sha256':sha(a.guide.read_bytes()),'feasibility':g.get('_feasibility_audit'),'manifests':[{'id':r['id'],'sha256':r['_manifest_sha'],'boards':len(r['stages']),'transitions':len(r['_manifest']['transitions'])}for r in g['routes']]}
+ report={'id':g['id'],'sha256':sha(a.output.read_bytes()),'size':im.size,'asset_hashes':hashes,'guide_sha256':sha(a.guide.read_bytes()),'feasibility':g.get('_feasibility_audit'),'alternative_next':[{'route':r['id'],'plans':r['_alternative_next']}for r in g['routes']],'board_layout_summary':[{'route':r['id'],'stages':[{'id':s['id'],'cells':len(s['_board_layout']['cells']),'options':len(s['_board_layout']['options']),'incoming_pairs':s['_board_layout']['incoming_pairs'],'visible_pairs':s['_board_layout']['visible_pairs'],'suppressed_downgrades':s['_board_layout']['suppressed_downgrades'],'coverage_actions':len(s['_board_layout']['coverage'])}for s in r['stages']]}for r in g['routes']], 'manifests':[{'id':r['id'],'sha256':r['_manifest_sha'],'boards':len(r['stages']),'transitions':len(r['_manifest']['transitions'])}for r in g['routes']]}
  if a.report:a.report.write_text(json.dumps(report,ensure_ascii=False,indent=2))
- print(json.dumps(report,ensure_ascii=False))
+ print(json.dumps({**{k:v for k,v in report.items()if k!='alternative_next'},'alternative_next_summary':[{'route':r['route'],'all_plans':len(r['plans']['all']),'visible_plans':sum(map(len,r['plans']['visible'].values()))}for r in report['alternative_next']]},ensure_ascii=False))
 if __name__=='__main__':main()
