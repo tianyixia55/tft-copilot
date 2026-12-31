@@ -6,12 +6,13 @@ from jsonschema import Draft202012Validator
 P=pathlib.Path(__file__).resolve().parent
 import visual_card as v
 import transition_lint as lint
+import stage_feasibility as feasibility
 def read(path):return json.loads(path.read_text(),object_pairs_hook=lint.json_obj)
 def sha(b):return hashlib.sha256(b).hexdigest()
 def resolve(base,path):return (base/path).resolve()
 def check(ok,msg):
  if not ok:raise ValueError(msg)
-def load(guide, overrides=None, asset_root=None):
+def load(guide, overrides=None, asset_root=None, strict_feasibility=True):
  guide=pathlib.Path(guide).resolve();asset_root=pathlib.Path(asset_root).resolve() if asset_root else guide.parent
  g=read(guide);Draft202012Validator(read(P/'guide.schema.json')).validate(g)
  check(g['scope']['region']=='international','this template release is international only')
@@ -27,6 +28,10 @@ def load(guide, overrides=None, asset_root=None):
  check(all(g['stats'].get(k) is not None for k in ('source','scope','caveat')),'stats provenance required')
  check(bool(g['sources']) and all(x['url'].startswith('https://') for x in g['sources']),'source urls required')
  check(not overrides or len(overrides)==len(routes),'override count mismatch')
+ if strict_feasibility:
+  audit=feasibility.audit(g)
+  check(not audit['errors'],'stage feasibility failed: '+json.dumps(audit['errors'],ensure_ascii=False))
+  g['_feasibility_audit']=audit
  needed=set(U)|{i for items in roles.values() for i in items}|set(g['commit'].get('icons',[]))
  for panel in g.get('panels',[]):
   for row in panel['rows']:needed.update(row.get('icons',[]))
@@ -37,6 +42,11 @@ def load(guide, overrides=None, asset_root=None):
   check(mpath.is_relative_to(asset_root),'transition manifest outside asset root')
   needed.update(rt.get('icons',[]))
   m=read(mpath); lint.lint(m);rt['_manifest']=m;rt['_manifest_sha']=sha(mpath.read_bytes())
+  target=routes[0]['_manifest'] if rt.get('render_mode')=='compact' else m
+  target_id=(routes[0] if rt.get('render_mode')=='compact' else rt).get('roster_stage',target['stages'][-1]['id'])
+  target_matches=[x for x in target['stages'] if x['id']==target_id]
+  check(len(target_matches)==1,'unknown target roster stage')
+  target_holders=target_matches[0]['item_holders']
   check(len(rt['stages'])==len(m['stages']),rt['id']+' stage count mismatch')
   for s,ms in zip(rt['stages'],m['stages']):
    check(s['id']==ms['id'],rt['id']+' stage id mismatch')
@@ -45,16 +55,29 @@ def load(guide, overrides=None, asset_root=None):
    check(ids==ms['board'],s['id']+' manifest ordering mismatch')
    check(all(k in U and 1<=r<=4 and 1<=c<=7 for k,r,c in board),s['id']+' invalid board')
    items={}
+   stage_roles=s.get('item_roles',{})
+   check(set(stage_roles)<=set(ms['item_holders']),s['id']+' override for unassigned item role')
    for role,u in ms['item_holders'].items():
     check(role in roles,'unknown item role '+role)
-    items.setdefault(u,[]).extend(roles[role])
+    if strict_feasibility and u!=target_holders.get(role):
+     check(role in stage_roles,s['id']+' temporary holder '+u+' needs explicit item_roles override for '+role)
+    selected=stage_roles.get(role,roles[role])
+    if strict_feasibility and rt.get('render_mode')!='compact' and s['id']==target_id:check(selected==roles[role],s['id']+' final roster must show every ordered role item: '+role)
+    it=iter(roles[role])
+    check(all(any(z==a for z in it)for a in selected),s['id']+' item_roles must be ordered subset of final role: '+role)
+    items.setdefault(u,[]).extend(selected)
+   ms['_item_roles']=stage_roles
    check(all(len(x)<=3 for x in items.values()),s['id']+' >3 item slots')
   if rt.get('render_mode')!='compact':
    rs=rt.get('roster_stage',m['stages'][-1]['id']); sel=[x for x in m['stages'] if x['id']==rs];check(len(sel)==1,'unknown roster_stage');rt['_roster_stage']=rs
    check(set(rt['final_roster'])==set(sel[0]['board']) and len(rt['final_roster'])==len(sel[0]['board']),'final roster mismatch')
    check(set(rt.get('priority',{}))<=set(rt['final_roster']),'priority mismatch')
+  if rt.get('render_mode')=='compact':
+   check(rt.get('after_stage') in {s['id'] for s in routes[0]['stages']},'compact after_stage missing main anchor')
   if rt.get('shared_prefix'):
    n=rt['shared_prefix'];main=routes[0]['_manifest']
+   check(n<=min(len(routes[0]['stages']),len(rt['stages'])),'shared prefix length invalid')
+   check([s['board'] for s in routes[0]['stages'][:n]]==[s['board'] for s in rt['stages'][:n]],'shared prefix coordinates mismatch')
    check(main['stages'][:n]==m['stages'][:n] and main['transitions'][:n-1]==m['transitions'][:n-1],'shared prefix mismatch')
  asset={};hashes={}
  for raw in g['asset_manifests']:
@@ -79,7 +102,7 @@ class Guide(v.Renderer):
   self.head(f'{self.num:02d}',name,sub);self.num+=1
  def items(self,s):
   d={}
-  for role,u in s['item_holders'].items():d.setdefault(u,[]).extend(self.roles[role])
+  for role,u in s['item_holders'].items():d.setdefault(u,[]).extend(s.get('_item_roles',{}).get(role,self.roles[role]))
   return d
  def board(self,b,man,x,y,step=88):
   slots={(r,c):k for k,r,c in b};items=self.items(man);ic=self.icon
@@ -143,7 +166,9 @@ class Guide(v.Renderer):
   return y+56
  def stage(self,st,man,tr,record=False):
   t=self.t;y=self.y;notes=st.get('notes',[])
-  h=365
+  choices=st.get('feasibility',{}).get('slot_choices',[])
+  choice_h=sum(68*len(slot['alternatives']) for slot in choices)
+  h=365+choice_h
   if tr:
    # Reserve enough space for transitions, including wrapping additions and separate transfers.
    moves=130*len(tr['swaps'])+75*(len(tr['removed'])+len(tr['added']))
@@ -156,8 +181,19 @@ class Guide(v.Renderer):
   self.board(st['board'],man,55,y+49,88)
   if record:self.board_rect=(35,y,1166,y+360)
   for i,n in enumerate(notes):t(n,770,y+84+i*43,25,v.MINT if i==0 else v.SUB,i==0,maxw=375)
+  cy=y+350
+  if choices:
+   self.line(50,cy,1148,cy)
+   for slot in choices:
+    for j,alt in enumerate(slot['alternatives'],2):
+     cy+=6
+     t('1',60,cy+13,24,v.MINT,True);self.icon(slot['primary'],85,cy,49)
+     t('OR',150,cy+13,24,v.GOLD,True);t(j,200,cy+13,24,v.GOLD,True);self.icon(alt['unit'],228,cy,49)
+     move='同格替換' if not alt.get('reposition') else '換位 R%dC%d'%tuple(alt['reposition'])
+     t(move+'｜'+alt['condition'],295,cy+13,23,v.SUB,maxw=850)
+     cy+=62
   if tr:
-   self.line(50,y+350,1148,y+350);end=self.transition(tr,man,55,y+355);check(end<=y+h+5,'transition overflow')
+   self.line(50,cy,1148,cy);end=self.transition(tr,man,55,cy+5);check(end<=y+h+5,'transition overflow')
   self.y=y+h+15
  def panel(self,p):
   t=self.t;ic=self.icon;y=self.y;rows=p['rows'];h=63+64*len(rows);self.rect(35,y,1130,h,'#253b42')
@@ -210,10 +246,10 @@ class Guide(v.Renderer):
   xx=55+56*len(commit.get('icons',[]))+15
   for i,n in enumerate(notes):t(n,xx,y+10+i*39,25,v.MINT if i==0 else v.SUB,i==0,maxw=1135-xx)
   self.y+=h+15
-  self.section('成型陣容與裝備','數字為裝備優先級');self.roster(main,True)
+  self.section('成型陣容與裝備','英雄優先級 ①②③；單位內裝備由左至右 1→2→3');self.roster(main,True)
   for p in g.get('panels',[]):
    if p.get('after_stage')=='roster':self.panel(p)
-  self.section('各階段站位・換牌與裝備','裝備圖示指去向，非此時必須齊裝')
+  self.section('各階段站位・換牌與裝備','同格 OR 由優先到備選；裝備左至右，非此時必須齊裝')
   for i,st in enumerate(main['stages']):
    m=main['_manifest'];self.stage(st,m['stages'][i],None if i==0 else m['transitions'][i-1],st['id']==main['_roster_stage'])
    for p in g.get('panels',[]):
@@ -241,7 +277,7 @@ def main():
  rnd=Guide(g,asset);im=rnd.render();im.save(a.output,compress_level=4,optimize=False)
  if a.row_output:im.crop(rnd.row_rect).save(a.row_output,compress_level=4,optimize=False)
  if a.position_output:im.crop(rnd.board_rect).save(a.position_output,compress_level=4,optimize=False)
- report={'id':g['id'],'sha256':sha(a.output.read_bytes()),'size':im.size,'asset_hashes':hashes,'guide_sha256':sha(a.guide.read_bytes()),'manifests':[{'id':r['id'],'sha256':r['_manifest_sha'],'boards':len(r['stages']),'transitions':len(r['_manifest']['transitions'])}for r in g['routes']]}
+ report={'id':g['id'],'sha256':sha(a.output.read_bytes()),'size':im.size,'asset_hashes':hashes,'guide_sha256':sha(a.guide.read_bytes()),'feasibility':g.get('_feasibility_audit'),'manifests':[{'id':r['id'],'sha256':r['_manifest_sha'],'boards':len(r['stages']),'transitions':len(r['_manifest']['transitions'])}for r in g['routes']]}
  if a.report:a.report.write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report,ensure_ascii=False))
 if __name__=='__main__':main()

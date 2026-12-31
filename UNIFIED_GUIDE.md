@@ -56,3 +56,63 @@ under 5 MiB. A separate level-6 candidate failed the per-fixture p95 gate and
 was not accepted. The numbers above are the subsequent level-4 candidate's
 independent matched sample, not a repeat selected to make level 6 pass. These
 measure local generation only, not end-to-end chat or delivery latency.
+
+## Stage feasibility release gate (Set 19 / 19.2b / international standard)
+
+The renderer fails closed before loading images if any displayed stage lacks
+`feasibility` evidence or violates the supported versioned facts. This is
+normal-shop feasibility and source-link validation, **not** a combat simulator,
+probability proof of a specific board, or automated proof of an external article.
+A separately reviewed exact stage roster is stronger evidence than a synthesis
+from an authored guide. Preserve that distinction; never label a synthesized
+board "exact".
+
+Every stage includes `feasibility.kind` (`exact_board` or
+`guide_adaptation`), an existing guide source URL, source board, check date and
+extraction/review method. Adaptations include why the roster differs. New locked
+units need a valid acquisition witness: a distinct board, level, stars/items and
+where relevant accumulated casts, trait thresholds, or Beach Pop hex geometry.
+Witnesses can use already acquired locked units; circular/self-dependent
+witnesses and lvl-locked units below the unlock level are rejected. The next
+guaranteed unlocked champion is different from normal shop odds; a normal-shop
+0% warning must not incorrectly reject a legitimate unlock guarantee. The source
+fact snapshot covers reviewed units only; an unknown unit or patch fails closed
+until the facts are extended.
+
+Default early boards are inexpensive and do not depend on a locked 2-cost or
+natural 3-cost highroll. Optional slot alternatives are ordered primary then
+backups, with source, visible acquisition condition, and witness for newly
+unlocked alternatives. Melee/ranged role changes require an explicit free
+reposition rather than suggesting a misleading same-hex swap. Slot choices are
+a source-backed recommendation, not a universal proof of relative strength.
+Conditions must appear in visible notes or route/commit headings.
+
+Use `stage.item_roles` for an ordered subset of a declared final role's items,
+including an empty array when no gear is advisable. Every temporary holder must
+have an explicit subset; final roster item strips must preserve the full declared
+priority. Never copy a carry's entire final build onto an unsuitable temporary
+holder. Item icons are ordered left to right; portrait numbers indicate which
+champion to equip first, distinct from within-unit item ordering. Duplicate
+actual items are legal (e.g. two copies of the same completed item).
+
+The source fact snapshot reconciles the older raw extraction that listed
+Syndra/Galio as locked against the current complete live unlock lists and unit
+pages from LoLChess, MetaTFT and TFT Flow (both natural). The 6-star Yasuo gate
+is corroborated by current TFT Flow and LoLChess. Smeech requires level 9 and
+nine active non-unique traits; K/DA is counted by total native stars, not unit
+count. The exact patch remains important; update the facts before changing
+patch. The user-approved standard Mordekaiser Lv8 after unlock is seven native
+Pentakill with one additional tank; this is a product constraint on the
+standard route, not a universal assertion that seven always beats five.
+
+Run tests:
+```
+python -B -m unittest discover -s tests -p 'test_stage_feasibility.py'
+python -B -m unittest discover -s tests -p 'test_unified_guide.py'
+```
+The old synthetic structural tests call `load(..., strict_feasibility=False)`
+by name; there is intentionally no bypass in the published renderer CLI.
+Use `stage_feasibility.audit(guide)` to inspect legacy failures without creating
+a misleading new rendered image. The independently reviewed source data and
+strict CLI gate receipt must accompany release, and follow-up/source revisions
+must preserve explicit transition and shared-prefix coordinate checking.

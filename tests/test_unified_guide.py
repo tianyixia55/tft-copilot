@@ -28,7 +28,7 @@ class UnifiedGuide(unittest.TestCase):
     def load(self):
         (self.root/'guide.json').write_text(json.dumps(self.guide))
         (self.root/'transition.json').write_text(json.dumps(self.manifest))
-        return g.load(self.root/'guide.json')
+        return g.load(self.root/'guide.json',strict_feasibility=False)
     def test_roundtrip_deterministic(self):
         a,assets,hashes=self.load()
         self.assertEqual(set(assets),{'Alpha','Beta','Gamma','Delta','Item'})
@@ -86,3 +86,56 @@ class UnifiedGuide(unittest.TestCase):
     def test_manifest_board_order(self):
         self.guide['routes'][0]['stages'][1]['board'].reverse()
         with self.assertRaisesRegex(ValueError,'ordering mismatch'):self.load()
+
+    def test_shared_prefix_coordinate_moved(self):
+        branch=copy.deepcopy(self.guide['routes'][0]);branch['id']='branch';branch['shared_prefix']=1
+        branch['stages'][0]['board'][0][2]+=1
+        self.guide['routes'].append(branch)
+        with self.assertRaisesRegex(ValueError,'shared prefix coordinates mismatch'):self.load()
+
+    def test_compact_anchor_missing(self):
+        branch=copy.deepcopy(self.guide['routes'][0]);branch['id']='branch';branch['render_mode']='compact';branch['after_stage']='missing'
+        self.guide['routes'].append(branch)
+        with self.assertRaisesRegex(ValueError,'compact after_stage missing'):self.load()
+
+    def test_shared_prefix_postfork_coordinate_moved(self):
+        branch=copy.deepcopy(self.guide['routes'][0]);branch['id']='branch';branch['shared_prefix']=1
+        branch['stages'][1]['board'][0][2]+=1
+        self.guide['routes'].append(branch)
+        self.load()
+
+    def test_strict_actual_renderer_entry(self):
+        # Rename synthetic fixture to genuine supported units and legal levels.
+        rename={'Alpha':'Karthus','Beta':'Olaf','Gamma':'Draven','Delta':'Braum'}
+        def replace(x):
+            if isinstance(x,list):return [replace(y)for y in x]
+            if isinstance(x,dict):return {rename.get(k,k):replace(v)for k,v in x.items()}
+            return rename.get(x,x) if isinstance(x,str)else x
+        self.guide=replace(self.guide);self.manifest=replace(self.manifest)
+        self.guide['units']={k:[g.feasibility.UNITS[k][0],k]for k in rename.values()}
+        self.guide['units']['Samira']=[2,'Samira'];self.guide['units']['Gnar']=[1,'Gnar']
+        assets=json.loads((self.root/'assets.json').read_text());assets={rename.get(k,k):v for k,v in assets.items()};assets['Samira']=assets['Gnar']=assets['Olaf']
+        (self.root/'assets.json').write_text(json.dumps(assets))
+        a,b=self.guide['routes'][0]['stages']
+        # A level-4 natural low-cost board; level-5 natural 3-cost carry.
+        a['level']=4;a['board']=[['Karthus',1,1],['Olaf',4,5],['Gnar',3,2],['Samira',4,6]]
+        b['level']=5;b['board']=[['Draven',1,1],['Olaf',4,5],['Braum',4,7],['Gnar',3,2],['Samira',4,6]]
+        for st,ms in zip([a,b],self.manifest['stages']):
+            ms['board']=[r[0]for r in st['board']]
+            st['feasibility']={'kind':'exact_board','source':'https://example.com/fixture','source_board':ms['board'],'source_checked':'2026-12-31','source_method':'Synthetic test'}
+        self.manifest['transitions'][0]['retained']=['Olaf','Gnar','Samira']
+        self.guide['routes'][0]['final_roster']=self.manifest['stages'][1]['board']
+        self.load() # legacy structural check passes despite impossible default opener
+        with self.assertRaisesRegex(ValueError,'default_opener_highroll'):g.load(self.root/'guide.json')
+
+    def test_ordered_subset_reversal_rejected(self):
+        self.guide['role_items']['damage']=['Item','Other']
+        self.guide['routes'][0]['stages'][0]['item_roles']={'damage':['Other','Item']}
+        with self.assertRaisesRegex(ValueError,'ordered subset'):self.load()
+
+    def test_stage_specific_items(self):
+        self.guide['routes'][0]['stages'][0]['item_roles']={'damage':[]}
+        record,asset,_=self.load()
+        renderer=g.Guide(record,asset)
+        self.assertEqual(renderer.items(record['routes'][0]['_manifest']['stages'][0]),{'Alpha':[]})
+        self.assertEqual(renderer.items(record['routes'][0]['_manifest']['stages'][1]),{'Gamma':['Item']})
