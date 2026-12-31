@@ -70,3 +70,7 @@ p95 4180.18→547.26ms; for a distinct 8-unit composition p50
 1897.62→255.45ms (86.54%), p95 3006.69→558.91ms. These are complete local
 CLI process timings for cache-disabled rerender versus verified cached
 retrieval, including validation, not a claimed end-to-end speedup.
+
+For a richer single-schema staged guide with item-holder transfers, full boards,
+optional branches, and exact transition validation, see [UNIFIED_GUIDE.md](UNIFIED_GUIDE.md).
+The full guide complements rather than replaces existing snapshot cards.
